@@ -211,6 +211,32 @@ entries:
     version: 0.1.10
   - annotations:
       catalog.cattle.io/display-name: Rackspace Spot
+      catalog.cattle.io/icon: https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver/rackspace-spot-icon.svg
+      catalog.cattle.io/kube-version: '>= 1.16.0-0'
+      catalog.cattle.io/namespace: cattle-ui-plugin-system
+      catalog.cattle.io/os: linux
+      catalog.cattle.io/permits-os: linux, windows
+      catalog.cattle.io/rancher-version: '>= 2.10.0-0'
+      catalog.cattle.io/release-name: rackspacespot
+      catalog.cattle.io/scope: management
+      catalog.cattle.io/ui-component: plugins
+      catalog.cattle.io/ui-extensions-version: '>= 3.0.0 < 4.0.0'
+    apiVersion: v2
+    appVersion: v0.0.3
+    created: "2026-12-01T13:01:55.436159422Z"
+    description: Rancher cluster driver and UI extension for Rackspace Spot.
+    digest: 932bbe067aee3d61ea70694b5407663583b3590a9e87b2b53597f479d1873cff
+    home: https://github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver
+    icon: https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver/rackspace-spot-icon.svg
+    name: rackspacespot
+    sources:
+    - https://github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver
+    type: application
+    urls:
+    - https://github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver/releases/download/v0.0.3/rackspacespot-0.0.3.tgz
+    version: 0.0.3
+  - annotations:
+      catalog.cattle.io/display-name: Rackspace Spot
       catalog.cattle.io/icon: https://teamzuzu.github.io/rancher-rackspace-spot-driver/rackspace-spot-icon.svg
       catalog.cattle.io/kube-version: '>= 1.16.0-0'
       catalog.cattle.io/namespace: cattle-ui-plugin-system
@@ -235,4 +261,4 @@ entries:
     urls:
     - https://github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver/releases/download/v0.0.1/rackspacespot-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-01T12:48:15.643999732Z"
+generated: "2026-12-01T13:01:55.435798116Z"

@@ -16,6 +16,8 @@ const driverName = "rackspacespot"
 // Driver implements the kontainer-engine types.Driver interface for Rackspace Spot.
 type Driver struct {
 	driverCapabilities types.Capabilities
+	newClient          func(ctx context.Context, refreshToken, org string) (*spotClient, error)
+	ensureSA           func(ctx context.Context, kubeconfig string, info *types.ClusterInfo) error
 }
 
 // NewDriver returns a new Rackspace Spot cluster driver.
@@ -24,12 +26,28 @@ func NewDriver() types.Driver {
 		driverCapabilities: types.Capabilities{
 			Capabilities: map[int64]bool{
 				types.GetVersionCapability:     true,
-				types.SetVersionCapability:     true,
+				types.SetVersionCapability:     false,
 				types.GetClusterSizeCapability: true,
 				types.SetClusterSizeCapability: true,
 			},
 		},
+		newClient: newSpotClient,
+		ensureSA:  ensureRancherServiceAccount,
 	}
+}
+
+func (d *Driver) getClient(ctx context.Context, refreshToken, org string) (*spotClient, error) {
+	if d.newClient != nil {
+		return d.newClient(ctx, refreshToken, org)
+	}
+	return newSpotClient(ctx, refreshToken, org)
+}
+
+func (d *Driver) ensureServiceAccount(ctx context.Context, kubeconfig string, info *types.ClusterInfo) error {
+	if d.ensureSA != nil {
+		return d.ensureSA(ctx, kubeconfig, info)
+	}
+	return ensureRancherServiceAccount(ctx, kubeconfig, info)
 }
 
 // GetDriverCreateOptions returns the flags shown in the Rancher UI when creating a cluster.
@@ -159,10 +177,6 @@ func (d *Driver) GetDriverUpdateOptions(ctx context.Context) (*types.DriverFlags
 				Usage:    "Rackspace Spot refresh token (update to rotate credentials)",
 				Password: true,
 			},
-			flagK8sVersion: {
-				Type:  types.StringType,
-				Usage: "Kubernetes version to upgrade to",
-			},
 			flagSpotNodeCount: {
 				Type:  types.IntType,
 				Usage: "Desired number of spot nodes",
@@ -249,7 +263,7 @@ func (d *Driver) Create(ctx context.Context, opts *types.DriverOptions, clusterI
 	}
 
 	logrus.Infof("[%s] authenticating with Rackspace Spot API (org: %s)", driverName, s.Organization)
-	client, err := newSpotClient(ctx, s.RefreshToken, s.Organization)
+	client, err := d.getClient(ctx, s.RefreshToken, s.Organization)
 	if err != nil {
 		return info, err
 	}
@@ -309,7 +323,7 @@ func (d *Driver) importCluster(ctx context.Context, opts *types.DriverOptions, c
 
 	logrus.Infof("[%s] importing cloudspace %q (org: %s)", driverName, cloudspaceName, org)
 
-	client, err := newSpotClient(ctx, token, org)
+	client, err := d.getClient(ctx, token, org)
 	if err != nil {
 		logrus.Errorf("[%s] importCluster: authentication failed: %v", driverName, err)
 		return nil, err
@@ -360,7 +374,7 @@ func (d *Driver) Update(ctx context.Context, clusterInfo *types.ClusterInfo, opt
 		return clusterInfo, err
 	}
 
-	client, err := newSpotClient(ctx, s.RefreshToken, s.Organization)
+	client, err := d.getClient(ctx, s.RefreshToken, s.Organization)
 	if err != nil {
 		return clusterInfo, err
 	}
@@ -392,7 +406,7 @@ func (d *Driver) PostCheck(ctx context.Context, clusterInfo *types.ClusterInfo) 
 		return clusterInfo, err
 	}
 
-	client, err := newSpotClient(ctx, s.RefreshToken, s.Organization)
+	client, err := d.getClient(ctx, s.RefreshToken, s.Organization)
 	if err != nil {
 		return clusterInfo, err
 	}
@@ -421,7 +435,7 @@ func (d *Driver) PostCheck(ctx context.Context, clusterInfo *types.ClusterInfo) 
 
 	logrus.Infof("[%s] ensuring rancher service account in cloudspace %s", driverName, s.CloudspaceName)
 
-	if err := ensureRancherServiceAccount(ctx, kubeconfig, clusterInfo); err != nil {
+	if err := d.ensureServiceAccount(ctx, kubeconfig, clusterInfo); err != nil {
 		return clusterInfo, err
 	}
 
@@ -451,7 +465,7 @@ func (d *Driver) Remove(ctx context.Context, clusterInfo *types.ClusterInfo) err
 		return nil
 	}
 
-	client, err := newSpotClient(ctx, s.RefreshToken, s.Organization)
+	client, err := d.getClient(ctx, s.RefreshToken, s.Organization)
 	if err != nil {
 		return err
 	}
@@ -484,18 +498,9 @@ func (d *Driver) GetVersion(ctx context.Context, clusterInfo *types.ClusterInfo)
 	return &types.KubernetesVersion{Version: s.KubernetesVersion}, nil
 }
 
-// SetVersion requests a Kubernetes version upgrade.
+// SetVersion is not supported — Kubernetes version upgrades must be performed in the Rackspace Spot console.
 func (d *Driver) SetVersion(ctx context.Context, clusterInfo *types.ClusterInfo, version *types.KubernetesVersion) error {
-	s, err := stateFromClusterInfo(clusterInfo)
-	if err != nil {
-		return err
-	}
-
-	// Rackspace Spot manages control-plane upgrades via CloudSpace patches; currently
-	// the public SDK does not expose a direct version-update call. Persist the desired
-	// version so it is applied on the next Update() reconciliation.
-	s.KubernetesVersion = version.Version
-	return s.save(clusterInfo)
+	return fmt.Errorf("kubernetes version upgrades are not supported via the Rackspace Spot API; upgrade the CloudSpace in the Rackspace Spot console")
 }
 
 // GetClusterSize returns the total node count across all pools.
@@ -514,7 +519,7 @@ func (d *Driver) SetClusterSize(ctx context.Context, clusterInfo *types.ClusterI
 		return fmt.Errorf("primary spot pool is disabled; scale Autopilot pools by vCPU in pool configuration")
 	}
 
-	client, err := newSpotClient(ctx, s.RefreshToken, s.Organization)
+	client, err := d.getClient(ctx, s.RefreshToken, s.Organization)
 	if err != nil {
 		return err
 	}

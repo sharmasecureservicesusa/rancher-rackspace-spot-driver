@@ -9,11 +9,11 @@ spec:
   plugin:
     name: rackspacespot
     version: {{ trimPrefix "v" .Chart.AppVersion | quote }}
-    endpoint: {{ default (printf "https://teamzuzu.github.io/rancher-rackspace-spot-driver/extensions/rackspacespot/%s" (trimPrefix "v" .Chart.AppVersion)) .Values.uiPlugin.endpoint | quote }}
+    endpoint: {{ default (printf "https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver/extensions/rackspacespot/%s" (trimPrefix "v" .Chart.AppVersion)) .Values.uiPlugin.endpoint | quote }}
     noCache: false
     noAuth: false
     metadata:
       catalog.cattle.io/display-name: Rackspace Spot
-      catalog.cattle.io/icon: https://teamzuzu.github.io/rancher-rackspace-spot-driver/rackspace-spot-icon.svg
+      catalog.cattle.io/icon: https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver/rackspace-spot-icon.svg
       catalog.cattle.io/rancher-version: ">= 2.10.0-0"
       catalog.cattle.io/ui-extensions-version: ">= 3.0.0 < 4.0.0"

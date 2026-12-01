@@ -3,7 +3,6 @@ package driver
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 
 	"github.com/sirupsen/logrus"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -19,28 +18,8 @@ var rancherClusterGVR = schema.GroupVersionResource{
 	Resource: "clusters",
 }
 
-// syncGenericEngineConfig patches spec.genericEngineConfig on the Rancher cluster
-// object so the edit form shows the actual pool state rather than form defaults.
-// Called non-fatally after a successful import PostCheck.
-// Uses in-cluster config (the driver subprocess runs inside the Rancher pod).
-func syncGenericEngineConfig(ctx context.Context, s *clusterState) {
-	if s.RancherClusterID == "" {
-		logrus.Warnf("[%s] syncGenericEngineConfig: no RancherClusterID in state, skipping", driverName)
-		return
-	}
-
-	cfg, err := rest.InClusterConfig()
-	if err != nil {
-		logrus.Warnf("[%s] syncGenericEngineConfig: in-cluster config unavailable (non-fatal): %v", driverName, err)
-		return
-	}
-
-	dc, err := dynamic.NewForConfig(cfg)
-	if err != nil {
-		logrus.Warnf("[%s] syncGenericEngineConfig: dynamic client failed (non-fatal): %v", driverName, err)
-		return
-	}
-
+// buildGenericEngineConfigPatch marshals the JSON merge patch for spec.genericEngineConfig.
+func buildGenericEngineConfigPatch(s *clusterState) ([]byte, error) {
 	additionalPools := "[]"
 	if len(s.AdditionalSpotPools) > 0 {
 		if data, merr := json.Marshal(s.AdditionalSpotPools); merr == nil {
@@ -50,7 +29,7 @@ func syncGenericEngineConfig(ctx context.Context, s *clusterState) {
 
 	autopilotPools, err := json.Marshal(s.AutopilotPools)
 	if err != nil {
-		return
+		return nil, err
 	}
 	if len(s.AutopilotPools) == 0 {
 		autopilotPools = []byte("[]")
@@ -85,7 +64,32 @@ func syncGenericEngineConfig(ctx context.Context, s *clusterState) {
 		},
 	}
 
-	patchData, err := json.Marshal(patch)
+	return json.Marshal(patch)
+}
+
+// syncGenericEngineConfig patches spec.genericEngineConfig on the Rancher cluster
+// object so the edit form shows the actual pool state rather than form defaults.
+// Called non-fatally after a successful import PostCheck.
+// Uses in-cluster config (the driver subprocess runs inside the Rancher pod).
+func syncGenericEngineConfig(ctx context.Context, s *clusterState) {
+	if s.RancherClusterID == "" {
+		logrus.Warnf("[%s] syncGenericEngineConfig: no RancherClusterID in state, skipping", driverName)
+		return
+	}
+
+	cfg, err := rest.InClusterConfig()
+	if err != nil {
+		logrus.Warnf("[%s] syncGenericEngineConfig: in-cluster config unavailable (non-fatal): %v", driverName, err)
+		return
+	}
+
+	dc, err := dynamic.NewForConfig(cfg)
+	if err != nil {
+		logrus.Warnf("[%s] syncGenericEngineConfig: dynamic client failed (non-fatal): %v", driverName, err)
+		return
+	}
+
+	patchData, err := buildGenericEngineConfigPatch(s)
 	if err != nil {
 		logrus.Warnf("[%s] syncGenericEngineConfig: marshal failed (non-fatal): %v", driverName, err)
 		return
@@ -99,14 +103,4 @@ func syncGenericEngineConfig(ctx context.Context, s *clusterState) {
 
 	logrus.Infof("[%s] synced genericEngineConfig for cluster %s (spotNodeCount=%d, spotServerClass=%s)",
 		driverName, s.RancherClusterID, s.SpotNodeCount, s.SpotServerClass)
-}
-
-// buildRancherManagementClient creates a dynamic k8s client for the management cluster
-// using in-cluster config. Returns an error instead of logging so callers can decide.
-func buildRancherManagementClient() (dynamic.Interface, error) {
-	cfg, err := rest.InClusterConfig()
-	if err != nil {
-		return nil, fmt.Errorf("in-cluster config: %w", err)
-	}
-	return dynamic.NewForConfig(cfg)
 }

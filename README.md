@@ -64,7 +64,7 @@ The driver and its UI extension are distributed as a Helm chart via a GitHub Pag
    | Field | Value |
    |---|---|
    | **Name** | `rackspace-spot` |
-   | **URL** | `https://teamzuzu.github.io/rancher-rackspace-spot-driver` |
+   | **URL** | `https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver` |
 
 4. Click **Create**.
 
@@ -79,7 +79,7 @@ Rancher installs the Helm chart, which registers:
 
 The cluster driver status changes to **Active** within ~30 seconds.
 
-![Rackspace Spot extension installed in Rancher](https://raw.githubusercontent.com/teamzuzu/rancher-rackspace-spot-driver/main/docs/ui.png)
+![Rackspace Spot extension installed in Rancher](https://raw.githubusercontent.com/sharmasecureservicesusa/rancher-rackspace-spot-driver/main/docs/ui.png)
 
 ### Step 3 — Create a cluster
 
@@ -87,7 +87,7 @@ The cluster driver status changes to **Active** within ~30 seconds.
 2. Choose **Rackspace Spot** from the provider list.
 3. Fill in the cluster configuration (see [Configuration reference](#configuration-reference) below).
 
-![Cluster creation form](https://raw.githubusercontent.com/teamzuzu/rancher-rackspace-spot-driver/main/docs/create.png)
+![Cluster creation form](https://raw.githubusercontent.com/sharmasecureservicesusa/rancher-rackspace-spot-driver/main/docs/create.png)
 
 4. Click **Create**.
 

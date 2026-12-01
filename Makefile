@@ -1,5 +1,5 @@
 BINARY   := rancher-rackspace-spot-driver
-IMAGE    := ghcr.io/teamzuzu/$(BINARY)
+IMAGE    := ghcr.io/sharmasecureservicesusa/$(BINARY)
 TAG      ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
 LDFLAGS  := -s -w -X main.version=$(TAG)
 

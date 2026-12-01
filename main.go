@@ -6,8 +6,8 @@ import (
 	"strconv"
 
 	"github.com/rancher/kontainer-engine/types"
+	"github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver/driver"
 	"github.com/sirupsen/logrus"
-	"github.com/teamzuzu/rancher-rackspace-spot-driver/driver"
 )
 
 func main() {

@@ -93,3 +93,29 @@ jobs:
         run: go mod tidy
 
       - run: go vet ./...
+
+  ui-test:
+    name: UI Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ui/.nvmrc
+
+      - name: Run UI tests
+        run: npm --prefix ui test
+
+  catalog-test:
+    name: Catalog Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Run catalog updater tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v

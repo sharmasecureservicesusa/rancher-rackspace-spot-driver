@@ -1,10 +1,10 @@
 site_name: Rancher Rackspace Spot Driver
 site_description: Rancher cluster driver for Rackspace Spot — deploy Kubernetes clusters on spot instances with one click
 site_author: Zuzu
-site_url: https://teamzuzu.github.io/rancher-rackspace-spot-driver/
+site_url: https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver/
 
-repo_name: teamzuzu/rancher-rackspace-spot-driver
-repo_url: https://github.com/teamzuzu/rancher-rackspace-spot-driver
+repo_name: sharmasecureservicesusa/rancher-rackspace-spot-driver
+repo_url: https://github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver
 edit_uri: edit/main/docs/
 
 theme:
@@ -80,6 +80,6 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/teamzuzu/rancher-rackspace-spot-driver
+      link: https://github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver
   version:
     provider: mike

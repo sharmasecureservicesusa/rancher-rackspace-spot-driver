@@ -1,29 +1,18 @@
-site_name: Rancher Rackspace Spot Driver
-site_description: Rancher cluster driver for Rackspace Spot — deploy Kubernetes clusters on spot instances with one click
+site_name: Rackspace Spot UI Extension
+site_description: Official Rancher UI extension for Rackspace Spot — deploy and manage Spot Cloudspaces directly in Rancher Dashboard
 site_author: Zuzu
 site_url: https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver/
 
-repo_name: sharmasecureservicesusa/rancher-rackspace-spot-driver
+repo_name: rancher-rackspace-spot-driver
 repo_url: https://github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver
 edit_uri: edit/main/docs/
 
 theme:
   name: material
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: red
-      accent: white
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: red
-      accent: grey
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
+    scheme: default
+    primary: white
+    accent: red
   font:
     text: Inter
     code: JetBrains Mono
@@ -42,8 +31,11 @@ theme:
     repo: fontawesome/brands/github
     logo: material/cloud-outline
 
+extra_css:
+  - stylesheets/extra.css
+
 nav:
-  - Home: index.md
+  - Overview: index.md
 
 plugins:
   - search

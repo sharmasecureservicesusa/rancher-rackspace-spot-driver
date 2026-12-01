@@ -1,298 +1,274 @@
-# Rancher Cluster Driver For Rackspace Spot
+---
+hide:
+  - navigation
+---
 
-A Rancher cluster driver and UI extension to create and manage Rackspace Spot "Cloudspaces" aka managed kubernetes clusters. 
+<div class="rs-hero">
+  <div class="rs-hero__header">
+    <img src="rackspace-spot-icon.svg" alt="Rackspace Spot Logo" class="rs-hero__logo" />
+    <div class="rs-hero__badge-container">
+      <span class="rs-hero__badge">Rancher UI Extension</span>
+      <span class="rs-hero__badge rs-hero__badge--neutral">Rancher v2.10+</span>
+      <span class="rs-hero__badge rs-hero__badge--neutral">Helm v3</span>
+    </div>
+  </div>
+  <h1 class="rs-hero__title">Rackspace Spot for Rancher</h1>
+  <p class="rs-hero__lead">
+    A native Rancher Dashboard extension and cluster driver to provision, import, and manage Rackspace Spot Kubernetes clusters (&ldquo;Cloudspaces&rdquo;) with configurable spot bidding, node pool autoscaling, and on-demand capacity.
+  </p>
 
-### Features
+  <div class="rs-repo-card">
+    <div class="rs-repo-card__label">
+      <span>Extension Repository URL</span>
+      <span class="rs-repo-card__tag">Rancher Helm Catalog</span>
+    </div>
+    <div class="rs-repo-card__url-box">
+      https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver
+    </div>
+    <p class="rs-repo-card__instructions">
+      Paste this repository URL into Rancher under <strong>☰ &rarr; Extensions &rarr; &vellip; &rarr; Manage Extension Repositories &rarr; Create</strong>.
+    </p>
+  </div>
+</div>
 
-- Create and manage Cloudspaces in all supported Spot regions via the Rancher UI
-- **Import an existing Cloudspace** into Rancher without reprovisioning it
-- Select from a list of supported Cloudspace kubernetes versions
-- Create and update node pools with configurable bid and autoscaling options  
-- Add an optional on-demand node pool 
-- GPU-enabled CloudSpaces 
+## Key Capabilities
 
-### Unsupported
-
-- HA control plane  
-- Kubernetes upgrades 
-
-Due to limitations in the Spot API these have to be done via the native Spot console
+<div class="rs-grid">
+  <div class="rs-card">
+    <div class="rs-card__icon">&#128640;</div>
+    <h3 class="rs-card__title">1-Click Cluster Creation</h3>
+    <p class="rs-card__text">Deploy fully managed Spot Cloudspaces across all supported regions directly from the Rancher Cluster Creation wizard.</p>
+  </div>
+  <div class="rs-card">
+    <div class="rs-card__icon">&#128260;</div>
+    <h3 class="rs-card__title">Zero-Downtime Cluster Import</h3>
+    <p class="rs-card__text">Adopt existing Cloudspaces into Rancher management without reprovisioning, workload disruption, or state loss.</p>
+  </div>
+  <div class="rs-card">
+    <div class="rs-card__icon">&#127991;&#65039;</div>
+    <h3 class="rs-card__title">Configurable Spot Bidding</h3>
+    <p class="rs-card__text">Specify maximum hourly bid prices per node. Spot automatically provisions capacity when market prices are at or below your bid.</p>
+  </div>
+  <div class="rs-card">
+    <div class="rs-card__icon">&#128200;</div>
+    <h3 class="rs-card__title">Node Pool Autoscaling</h3>
+    <p class="rs-card__text">Configure minimum and maximum bounds for automatic cluster scaling as application workloads fluctuate.</p>
+  </div>
+  <div class="rs-card">
+    <div class="rs-card__icon">&#128737;&#65039;</div>
+    <h3 class="rs-card__title">Hybrid On-Demand Pools</h3>
+    <p class="rs-card__text">Mix stable, non-preemptible on-demand nodes for critical system workloads with low-cost spot nodes for compute.</p>
+  </div>
+  <div class="rs-card">
+    <div class="rs-card__icon">&#9889;</div>
+    <h3 class="rs-card__title">GPU-Accelerated Instances</h3>
+    <p class="rs-card__text">Enable hardware acceleration with a single toggle for AI, machine learning, and compute-intensive cloudspaces.</p>
+  </div>
+</div>
 
 ---
 
 ## Prerequisites
 
-| Requirement | Details |
-|---|---|
-| Rancher | v2.10 or later (UI extension requires Dashboard v2.10+) |
-| Rackspace Spot account | With at least one organization created |
-| Rackspace Spot refresh token | See [Getting a refresh token](#getting-a-refresh-token) |
+Before installing the extension, ensure your environment meets the following requirements:
 
-### Getting a refresh token
+| Component | Minimum Version / Requirement | Notes |
+|---|---|---|
+| **Rancher** | v2.10 or later | Requires Rancher Dashboard v2.10+ with extension support enabled |
+| **Rackspace Spot Account** | Active account | At least one Organization must be created in the Spot Console |
+| **Spot Refresh Token** | Valid API Refresh Token | Stored securely as a Kubernetes secret inside Rancher |
 
-The easiest way is directly from the Spot console:
+??? tip "How to generate a Rackspace Spot Refresh Token"
+    **Via the Spot Web Console (Recommended):**
 
-1. Log in to the [Rackspace Spot console](https://spot.rackspace.com)
-2. Go to **Account → API Access**
-3. Click **Get new token**, give it a name, and copy the value
+    1. Sign in to the [Rackspace Spot Console](https://spot.rackspace.com).
+    2. In the left navigation, go to **Account &rarr; API Access**.
+    3. Click **Get new token**, assign it a descriptive name (e.g. `rancher-driver`), and copy the secret token.
 
-Alternatively, use the [`spotctl`](https://github.com/rackspace-spot/spotctl) CLI:
+    **Via the `spotctl` CLI:**
 
-```bash
-# Download the latest release for your platform from:
-# https://github.com/rackspace-spot/spotctl/releases
+    ```bash
+    # Run interactive setup to configure your token and default organization
+    spotctl configure
+    ```
 
-# Run the interactive setup — it will prompt for your token and org
-spotctl configure
-```
-
-Keep the refresh token — you'll paste it into Rancher when creating a cluster.
+    Keep your refresh token ready &mdash; you will paste it into the Rancher cluster creation form.
 
 ---
 
-## Installing the driver in Rancher
+## Installation Guide
 
-The driver and its UI extension are distributed as a Helm chart via a GitHub Pages Helm repository.
+Follow these steps to install the UI extension and cluster driver into your Rancher management cluster.
 
-### Step 1 — Add the extension repository
+<div class="rs-step">
+  <div class="rs-step__header">
+    <span class="rs-step__number">1</span>
+    <h3 class="rs-step__title">Add the Extension Repository</h3>
+  </div>
+  <p>In the Rancher Dashboard, navigate to <strong>☰ &rarr; Extensions</strong>.</p>
+  <ol>
+    <li>Click the top-right menu <strong>&vellip; &rarr; Manage Extension Repositories</strong>.</li>
+    <li>Click <strong>Create</strong> and enter the repository details:</li>
+  </ol>
 
-1. Open the Rancher UI and navigate to **☰ → Extensions**.
-2. Click **⋮ → Manage Extension Repositories**.
-3. Click **Create** and fill in:
+  <table>
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th>Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Name</strong></td>
+        <td><code>rackspace-spot</code></td>
+      </tr>
+      <tr>
+        <td><strong>URL</strong></td>
+        <td><code>https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver</code></td>
+      </tr>
+    </tbody>
+  </table>
 
-   | Field | Value |
-   |---|---|
-   | **Name** | `rackspace-spot` |
-   | **URL** | `https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver` |
+  <p>Click <strong>Create</strong> to save the repository.</p>
+</div>
 
-4. Click **Create**.
+<div class="rs-step">
+  <div class="rs-step__header">
+    <span class="rs-step__number">2</span>
+    <h3 class="rs-step__title">Install the Rackspace Spot Extension</h3>
+  </div>
+  <p>Once the repository is synced, go to <strong>☰ &rarr; Extensions &rarr; Available</strong>.</p>
+  <ol>
+    <li>Locate the <strong>Rackspace Spot</strong> card in the list of available extensions.</li>
+    <li>Click <strong>Install</strong> and accept the extension installation prompt.</li>
+  </ol>
 
-### Step 2 — Install the extension
+  <img src="ui.png" alt="Rackspace Spot extension installed in Rancher" class="rs-screenshot" />
+  <p class="rs-screenshot-caption">Rackspace Spot extension appearing in Rancher Extensions management</p>
 
-1. Navigate to **☰ → Extensions → Available**.
-2. Find **Rackspace Spot** and click **Install**.
+  <p>Rancher installs the underlying Helm chart, which registers both the <code>UIPlugin</code> (loading the Vue dashboard component) and the <code>KontainerDriver</code> binary. The driver transitions to <strong>Active</strong> within ~30 seconds.</p>
+</div>
 
-Rancher installs the Helm chart, which registers:
-- A `KontainerDriver` — tells Rancher where to download the binary
-- A `UIPlugin` — tells Rancher's Dashboard where to load the UI extension from
-
-The cluster driver status changes to **Active** within ~30 seconds.
-
-![Rackspace Spot extension installed in Rancher](https://raw.githubusercontent.com/sharmasecureservicesusa/rancher-rackspace-spot-driver/main/docs/ui.png)
-
-### Step 3 — Create a cluster
-
-1. Navigate to **☰ → Cluster Management → Clusters → Create**.
-2. Choose **Rackspace Spot** from the provider list.
-3. Fill in the cluster configuration (see [Configuration reference](#configuration-reference) below).
-
-![Cluster creation form](https://raw.githubusercontent.com/sharmasecureservicesusa/rancher-rackspace-spot-driver/main/docs/create.png)
-
-4. Click **Create**.
-
-Rancher will call the driver, which creates the CloudSpace and node pools. The cluster moves through `Provisioning → Waiting → Active` as the control plane and nodes come online (typically 5–10 minutes).
-
-### Step 4 — Import an existing cluster (optional)
-
-If you already have a Cloudspace running in the Rackspace Spot console and want to manage it through Rancher without reprovisioning it:
-
-1. Navigate to **☰ → Cluster Management → Clusters → Create**.
-2. Choose **Rackspace Spot** from the provider list.
-3. Enter your **Organization** and **Refresh Token**.
-4. Set **Cluster Name** to the exact name of your existing Cloudspace.
-5. Check **Import existing cluster**.
-6. Click **Create**.
-
-The driver reads the real Cloudspace configuration from the Spot API and registers it in Rancher. No new infrastructure is created. Once the cluster reaches **Active**, you can manage node pools through the Rancher Edit form as normal.
-
-> **Note:** Importing is a one-time create-time action. The toggle is read-only after the cluster is registered. If you later delete the cluster from Rancher, the underlying Cloudspace is **not** deleted.
-
----
-
-### Upgrading the driver
-
-To upgrade, update the repository and upgrade the Helm chart:
-
-```bash
-helm repo update rackspace-spot
-helm upgrade rackspacespot rackspace-spot/rackspacespot \
-  --namespace cattle-ui-plugin-system
-```
-
-Or via **☰ → Extensions → Installed → Rackspace Spot → ⋮ → Upgrade**.
+<div class="rs-step">
+  <div class="rs-step__header">
+    <span class="rs-step__number">3</span>
+    <h3 class="rs-step__title">Verify Driver Status</h3>
+  </div>
+  <p>To confirm the driver is active, navigate to <strong>☰ &rarr; Cluster Management &rarr; Drivers &rarr; Cluster Drivers</strong>.</p>
+  <p>Verify that <strong>rackspacespot</strong> is listed with status <span class="rs-pill rs-pill--required" style="background:#f0fdf4; color:#15803d; border-color:#bbf7d0;">Active</span>.</p>
+</div>
 
 ---
 
-## Configuration reference
+## Cluster Management Workflows
 
-All options are set in the Rancher cluster creation form.
+=== "Create a New Cluster"
+
+    1. In Rancher, navigate to **☰ &rarr; Cluster Management &rarr; Clusters &rarr; Create**.
+    2. Under **Hosted**, select **Rackspace Spot** from the provider list.
+    3. Enter your **Organization** and paste your **Refresh Token**.
+    4. Choose your target **Region**, Kubernetes version, CNI plugin, and configure your Spot and optional On-Demand node pools.
+    5. Click **Create**.
+
+    <img src="create.png" alt="Cluster creation form in Rancher" class="rs-screenshot" />
+    <p class="rs-screenshot-caption">Rackspace Spot cluster configuration form inside Rancher Dashboard</p>
+
+    Rancher coordinates with the Spot API to provision the Cloudspace control plane and node pools. The cluster progresses through `Provisioning &rarr; Waiting &rarr; Active` as nodes join (typically 5&ndash;10 minutes).
+
+=== "Import an Existing Cluster"
+
+    If you already have a Cloudspace provisioned in Rackspace Spot and want to manage it in Rancher:
+
+    1. Navigate to **☰ &rarr; Cluster Management &rarr; Clusters &rarr; Create &rarr; Rackspace Spot**.
+    2. Enter your **Organization** and **Refresh Token**.
+    3. Set **Cluster Name** to the **exact name** of your existing Cloudspace.
+    4. Check the box labeled **Import existing cluster**.
+    5. Click **Create**.
+
+    The driver interrogates the Spot API, reads the live Cloudspace configuration, and registers it in Rancher without modifying or rebooting existing infrastructure.
+
+    !!! info "Non-Destructive Import"
+        Importing is a one-time create action. If you later remove an imported cluster from Rancher, the underlying Cloudspace and nodes in Rackspace Spot are **preserved intact**.
+
+=== "Upgrade the Extension"
+
+    When a new release of the extension is published:
+
+    **Via Rancher Dashboard:**
+
+    Navigate to **☰ &rarr; Extensions &rarr; Installed &rarr; Rackspace Spot &rarr; &vellip; &rarr; Upgrade**.
+
+    **Via Helm CLI:**
+
+    ```bash
+    helm repo update rackspace-spot
+    helm upgrade rackspacespot rackspace-spot/rackspacespot \
+      --namespace cattle-ui-plugin-system
+    ```
+
+---
+
+## Configuration Reference
+
+The following options are configured via the Rancher cluster creation and edit forms.
 
 ### Authentication
 
-| Option | Required | Default | Description |
+| Form Field | Driver Parameter | Type | Required | Description |
+|---|---|---|---|---|
+| **Refresh Token** | `rackspace-spot-refresh-token` | String | <span class="rs-pill rs-pill--required">Required</span> | Your Rackspace Spot API refresh token (stored as a secret) |
+| **Organization** | `rackspace-spot-organization` | String | <span class="rs-pill rs-pill--required">Required</span> | The Rackspace Spot organization slug |
+
+### Cluster Settings
+
+| Form Field | Driver Parameter | Default | Description |
 |---|---|---|---|
-| `rackspace-spot-refresh-token` | ✅ | — | Rackspace Spot refresh token (stored as a secret) |
-| `rackspace-spot-organization` | ✅ | — | Your Rackspace Spot organization name |
+| **Region** | `rackspace-spot-region` | &mdash; | Spot region (e.g. `us-east-iad-1`, `us-central-dfw-1`, `ap-south-bom-1`) |
+| **Kubernetes Version** | `kubernetes-version` | `1.33.0` | Kubernetes version for the Cloudspace control plane |
+| **CNI Plugin** | `cni` | `calico` | Container network interface: `calico`, `cilium`, or `byocni` |
+| **GPU Acceleration** | `gpu-enabled` | `false` | Enable GPU instance scheduling on the Cloudspace |
+| **Preemption Webhook** | `preemption-webhook-url` | &mdash; | Optional webhook URL triggered before spot instances are reclaimed |
 
-### Cluster
+### Spot Node Pool
 
-| Option | Required | Default | Description |
+A spot pool is always created. Spot nodes are preemptible and billed at spot market rates up to your bid ceiling.
+
+| Form Field | Driver Parameter | Default | Description |
 |---|---|---|---|
-| `rackspace-spot-region` | ✅ | — | Rackspace Spot region (e.g. `us-east-iad-1`) |
-| `kubernetes-version` | | `1.33.0` | Kubernetes version for the CloudSpace |
-| `cni` | | `calico` | CNI plugin (`calico`, `cilium`, or `byocni`) |
-| `gpu-enabled` | | `false` | Enable GPU support on the CloudSpace |
-| `preemption-webhook-url` | | — | Webhook called before spot nodes are preempted |
+| **Pool Name** | `spot-node-pool-name` | *(Auto UUID)* | Name identifier for the spot pool |
+| **Server Class** | `spot-server-class` | `gp.vs1.medium-iad` | Hardware instance class (CPU / RAM specification) |
+| **Node Count** | `spot-node-count` | `3` | Desired initial number of spot worker nodes |
+| **Bid Price** | `spot-bid-price` | `0.01` | Maximum price per node-hour (USD) |
+| **Enable Autoscaling** | `spot-autoscaling-enabled` | `false` | Toggle automated cluster node autoscaling |
+| **Minimum Nodes** | `spot-autoscaling-min-nodes` | `1` | Autoscaling floor |
+| **Maximum Nodes** | `spot-autoscaling-max-nodes` | `10` | Autoscaling ceiling |
 
-### Spot node pool
+### On-Demand Node Pool (Optional)
 
-A spot pool is always created. Spot nodes are preemptible and billed at your bid price when capacity is available.
+On-demand nodes provide non-preemptible capacity ideal for stateful workloads and cluster-critical daemonsets.
 
-| Option | Required | Default | Description |
+| Form Field | Driver Parameter | Default | Description |
 |---|---|---|---|
-| `spot-node-pool-name` | | *(auto-generated UUID)* | Name for the spot node pool |
-| `spot-server-class` | | `gp.vs1.medium-iad` | Hardware class for spot nodes |
-| `spot-node-count` | | `3` | Desired number of spot nodes |
-| `spot-bid-price` | | `0.01` | Maximum price per node-hour (USD) |
-| `spot-autoscaling-enabled` | | `false` | Enable autoscaling for the spot pool |
-| `spot-autoscaling-min-nodes` | | `1` | Autoscaling lower bound |
-| `spot-autoscaling-max-nodes` | | `10` | Autoscaling upper bound |
-
-### On-demand node pool (optional)
-
-An on-demand pool provides stable capacity that is never preempted. Useful for system workloads and daemonsets.
-
-| Option | Required | Default | Description |
-|---|---|---|---|
-| `on-demand-enabled` | | `false` | Create an on-demand node pool |
-| `on-demand-node-pool-name` | | *(auto-generated UUID)* | Name for the on-demand pool |
-| `on-demand-server-class` | | — | Hardware class for on-demand nodes |
-| `on-demand-node-count` | | `1` | Desired number of on-demand nodes |
-| `on-demand-price-per-hour` | | — | Maximum price per node-hour (USD) |
-
-### Available server classes
-
-Run `spotctl server-classes list` to see classes available in your region, or visit the [Rackspace Spot portal](https://spot.rackspace.com).
+| **Enable On-Demand** | `on-demand-enabled` | `false` | Provision a dedicated on-demand pool |
+| **Pool Name** | `on-demand-node-pool-name` | *(Auto UUID)* | Name identifier for the on-demand pool |
+| **Server Class** | `on-demand-server-class` | &mdash; | Hardware instance class for on-demand nodes |
+| **Node Count** | `on-demand-node-count` | `1` | Desired number of on-demand nodes |
+| **Max Hourly Price** | `on-demand-price-per-hour` | &mdash; | Maximum allowable on-demand price per node-hour |
 
 ---
 
-## Building from source
+## Operational Notes
 
-### Driver binary
-
-```bash
-git clone https://github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver
-cd rancher-rackspace-spot-driver
-
-# Resolve dependencies (requires Go 1.25+)
-go mod tidy
-
-# Build
-make build
-# Binary written to bin/kontainer-engine-driver-rackspacespot
-
-# Run tests
-make test
-
-# Build container image
-make image
-```
-
-#### Local driver testing with Rancher
-
-You can host the driver binary on any HTTPS server and point Rancher at it. A quick way during development:
-
-```bash
-# Build and serve locally (requires ngrok or similar for HTTPS)
-make build
-python3 -m http.server 9999 --directory bin/
-ngrok http 9999
-# Use the ngrok HTTPS URL as the download URL in Rancher
-```
-
-### UI extension
-
-The cluster configuration form is a [Rancher UI Extension](https://extensions.rancher.io) built with Vue and [`@rancher/shell`](https://github.com/rancher/shell) 3.0.8. The source lives in `ui/pkg/rackspacespot/`.
-
-```bash
-cd ui
-npm install --legacy-peer-deps
-
-# Build the extension bundle (outputs to dist-pkg/rackspacespot-<version>/)
-npm run build-pkg rackspacespot
-```
-
-The extension is distributed via the Helm repository and loaded by Rancher's UIPlugin mechanism — no manual file copying required. The release workflow (`release.yml`) builds the extension, packages the Helm chart, and publishes the extension files to GitHub Pages automatically on every release.
+!!! warning "Upstream Spot API Specifications"
+    - **High Availability (HA) Control Plane**: Rackspace Spot Cloudspaces currently provide a single managed control plane node.
+    - **Kubernetes Version Upgrades**: Control plane upgrades must be triggered via the native [Rackspace Spot Console](https://spot.rackspace.com).
 
 ---
 
-## Architecture
+## Helpful Resources
 
-```mermaid
-flowchart TB
-    subgraph distribution["Release and installation"]
-        pages["GitHub Pages<br/>UI bundle and Helm repository"]
-        releases["GitHub Releases<br/>Driver binaries and Helm chart"]
-        helm["Helm installation"]
-        pages -. "Chart index" .-> helm
-        releases -. "Chart package" .-> helm
-    end
-
-    dashboard["Rancher Dashboard<br/>Vue hosted-provider extension"]
-
-    subgraph rancher["Rancher management cluster"]
-        plugin["UIPlugin registration"]
-        kontainer["KontainerDriver registration"]
-        controller["Rancher API and<br/>provisioning controller"]
-        state["Persisted ClusterInfo<br/>Metadata: cluster state JSON<br/>Password: refresh token"]
-        driver["Go driver process<br/>Create or import / Update<br/>Remove / PostCheck"]
-
-        controller <-->|"State passed between calls"| state
-        controller <-->|"Local gRPC over loopback TCP"| driver
-        kontainer -. "Registers driver" .-> controller
-    end
-
-    subgraph spot["Rackspace Spot"]
-        api["Spot API"]
-        cloudspace["Cloudspace<br/>Managed Kubernetes control plane"]
-        pools["Manual spot pools<br/>Autopilot pools<br/>Optional on-demand pool"]
-        kubernetes["Cluster Kubernetes API"]
-
-        api -->|"Provision and reconcile"| cloudspace
-        api -->|"Manage capacity"| pools
-        cloudspace --- pools
-        cloudspace --- kubernetes
-    end
-
-    helm -. "Installs" .-> plugin
-    helm -. "Installs" .-> kontainer
-    plugin -. "Registers extension" .-> dashboard
-    pages -->|"Loads UI bundle"| dashboard
-    releases -. "Binary URL and checksum" .-> kontainer
-    dashboard -->|"Cluster configuration"| controller
-    driver <-->|"Authenticated HTTPS<br/>Go SDK and Autopilot adapter"| api
-    driver -->|"PostCheck: Rancher<br/>service account"| kubernetes
-```
-
-The Helm chart registers two independently built components: a **Vue UI
-extension** for the cluster form and a **Go KontainerDriver** for provisioning.
-The extension submits cluster configuration through Rancher's API. Rancher
-launches the driver as a local process and invokes its lifecycle handlers over
-gRPC; the browser does not provision infrastructure directly.
-
-The driver creates Cloudspaces, reconciles manual spot, Autopilot, and on-demand
-pools, and connects the resulting cluster to Rancher during `PostCheck`.
-Import reads an existing Cloudspace without provisioning it; removing an imported
-cluster from Rancher preserves the Cloudspace and its pools. Autopilot-generated
-spot pools remain under Rackspace's control.
-
-The driver is stateless between calls: Rancher passes serialized state in
-`ClusterInfo.Metadata` and the refresh token separately in `ClusterInfo.Password`.
-Both the UI and driver use `driver/catalog.json` for provider options and defaults;
-the scheduled catalogue workflow proposes updates through pull requests.
-
----
-
-## License
-
-Apache 2.0 — see [LICENSE](LICENSE).
+- [Rackspace Spot Console](https://spot.rackspace.com) &mdash; Manage accounts, organizations, and view live market prices
+- [spotctl CLI](https://github.com/rackspace-spot/spotctl) &mdash; Official CLI for Rackspace Spot
+- [Rancher UI Extensions Documentation](https://extensions.rancher.io) &mdash; Overview of Rancher extension architecture
+- [GitHub Repository](https://github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver) &mdash; Source code, releases, and issue tracking

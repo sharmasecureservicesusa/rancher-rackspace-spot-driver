@@ -16,3 +16,6 @@ ui/pkg/**/.shell
 
 # Python catalogue tooling
 __pycache__/
+
+# MkDocs build directory
+site/

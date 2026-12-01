@@ -26,7 +26,10 @@
     </div>
 
     <!-- ── Authentication ─────────────────────────────────── -->
-    <h3>Authentication</h3>
+    <div class="section-header">
+      <h3 class="section-title">Authentication</h3>
+      <p class="section-desc">Rackspace Spot organization credentials and API access credentials.</p>
+    </div>
     <div class="row">
       <div class="col span-6">
         <LabeledInput
@@ -69,15 +72,18 @@
           :required="true"
           :mode="mode === 'edit' ? 'view' : mode"
         />
-        <p class="import-note mt-5">
-          Enter the exact name of the existing Rackspace Spot cloudspace to import. Node pool configuration will be read from the live cloudspace.
-        </p>
+        <div class="info-callout mt-10">
+          <strong>Import Note:</strong> Enter the exact name of the existing Rackspace Spot cloudspace to import. Node pool configuration will be discovered directly from the live cloudspace.
+        </div>
       </div>
     </div>
 
     <!-- ── Cluster (hidden during import create — shown in edit so users can adjust after import) ── -->
     <template v-if="!config.importExistingCluster || mode === 'edit'">
-      <h3 class="mt-20">Cluster</h3>
+      <div class="section-header mt-25">
+        <h3 class="section-title">Cluster Settings</h3>
+        <p class="section-desc">Target region, Kubernetes version, and container network interface.</p>
+      </div>
       <div class="row">
         <div class="col span-4">
           <LabeledSelect
@@ -105,7 +111,7 @@
           />
         </div>
       </div>
-      <div class="row mt-10">
+      <div class="row mt-15">
         <div class="col span-4">
           <LabeledInput
             v-model:value="config.preemptionWebhookUrl"
@@ -114,7 +120,7 @@
             :mode="mode"
           />
         </div>
-        <div class="col span-4">
+        <div class="col span-4 flex-center">
           <Checkbox
             v-model:value="config.gpuEnabled"
             label="Enable GPU support"
@@ -126,18 +132,25 @@
     <!-- ── Node pools (hidden during import create — shown in edit so users can manage pools) ── -->
     <template v-if="!config.importExistingCluster || mode === 'edit'">
       <!-- ── Spot Node Pools ───────────────────────────────── -->
-      <h3 class="mt-20">Spot Node Pools</h3>
+      <div class="section-header mt-25">
+        <h3 class="section-title">Spot Node Pools</h3>
+        <p class="section-desc">Preemptible worker nodes billed at current spot market rates up to your hourly bid ceiling.</p>
+      </div>
 
-      <Checkbox
-        v-model:value="config.disablePrimarySpotPool"
-        label="Disable primary manual spot pool (use Autopilot capacity instead)"
-        :mode="mode"
-      />
+      <div class="mb-10">
+        <Checkbox
+          v-model:value="config.disablePrimarySpotPool"
+          label="Disable primary manual spot pool (use Autopilot capacity instead)"
+          :mode="mode"
+        />
+      </div>
 
       <!-- ── Primary spot pool ─────────────────────────────── -->
       <div v-if="!config.disablePrimarySpotPool" class="pool-card mt-15">
         <div class="pool-card-header">
-          <span class="pool-label">Pool 1 (primary)</span>
+          <div class="pool-badge-wrapper">
+            <span class="pool-badge pool-badge--spot">Spot Pool 1 (Primary)</span>
+          </div>
         </div>
         <div class="row mt-10">
           <div class="col span-4">
@@ -171,8 +184,8 @@
             />
           </div>
         </div>
-        <div class="row mt-10">
-          <div class="col span-4">
+        <div class="row mt-15">
+          <div class="col span-4 flex-center">
             <Checkbox
               v-model:value="config.spotAutoscalingEnabled"
               :label="primaryAutoscalingDisabled ? 'Enable Autoscaling (another pool has autoscaling)' : 'Enable Autoscaling'"
@@ -207,12 +220,14 @@
       <div
         v-for="(pool, idx) in additionalSpotPools"
         :key="idx"
-        class="pool-card mt-10"
+        class="pool-card mt-15"
       >
         <div class="pool-card-header">
-          <span class="pool-label">Pool {{ idx + 2 }}</span>
+          <div class="pool-badge-wrapper">
+            <span class="pool-badge pool-badge--spot">Spot Pool {{ idx + 2 }}</span>
+          </div>
           <button
-            class="btn btn-sm btn-danger"
+            class="btn btn-sm btn-danger btn-remove-pool"
             type="button"
             @click="removeSpotPool(idx)"
           >
@@ -251,8 +266,8 @@
             />
           </div>
         </div>
-        <div class="row mt-10">
-          <div class="col span-4">
+        <div class="row mt-15">
+          <div class="col span-4 flex-center">
             <Checkbox
               v-model:value="pool.autoscaling"
               :label="autoscalingPoolCount >= 1 && !pool.autoscaling ? 'Enable Autoscaling (another pool has autoscaling)' : 'Enable Autoscaling'"
@@ -283,9 +298,9 @@
         </div>
       </div>
 
-      <div class="mt-10">
+      <div class="mt-15">
         <button
-          class="btn btn-sm btn-primary"
+          class="btn btn-sm btn-primary btn-add-pool"
           type="button"
           @click="addSpotPool"
         >
@@ -293,12 +308,18 @@
         </button>
       </div>
 
-      <h3 class="mt-20">Autopilot Pools</h3>
-      <p>Request total vCPU capacity within an hourly budget. Rackspace selects server classes and manages bids. Autoscaling is not supported.</p>
-      <div v-for="(pool, idx) in autopilotPools" :key="pool.name || idx" class="pool-card mt-10">
+      <!-- ── Autopilot Pools ───────────────────────────────── -->
+      <div class="section-header mt-25">
+        <h3 class="section-title">Autopilot Pools</h3>
+        <p class="section-desc">Request total vCPU capacity within an hourly budget. Rackspace selects optimal server classes and manages bids automatically.</p>
+      </div>
+
+      <div v-for="(pool, idx) in autopilotPools" :key="pool.name || idx" class="pool-card mt-15">
         <div class="pool-card-header">
-          <span class="pool-label">Autopilot Pool {{ idx + 1 }}</span>
-          <button v-if="mode !== 'view'" class="btn btn-sm btn-danger" type="button" @click="autopilotPools.splice(idx, 1)">Remove</button>
+          <div class="pool-badge-wrapper">
+            <span class="pool-badge pool-badge--autopilot">Autopilot Pool {{ idx + 1 }}</span>
+          </div>
+          <button v-if="mode !== 'view'" class="btn btn-sm btn-danger btn-remove-pool" type="button" @click="autopilotPools.splice(idx, 1)">Remove</button>
         </div>
         <div class="row mt-10">
           <div class="col span-4">
@@ -311,7 +332,7 @@
             <LabeledInput v-model:value="pool.budgetPerHour" label="Pool Budget (USD/hr)" type="number" :min="0.01" step="any" :required="true" :mode="mode" />
           </div>
         </div>
-        <div class="row mt-10">
+        <div class="row mt-15">
           <div class="col span-6">
             <LabeledInput v-model:value="pool.minVCPUsPerNode" label="Min vCPUs per Node (0 = unset)" type="number" :min="0" :mode="mode" />
           </div>
@@ -320,17 +341,22 @@
           </div>
         </div>
       </div>
-      <button v-if="mode !== 'view'" class="btn btn-sm btn-primary mt-10" type="button" @click="addAutopilotPool">+ Add Autopilot Pool</button>
+      <button v-if="mode !== 'view'" class="btn btn-sm btn-primary btn-add-pool mt-15" type="button" @click="addAutopilotPool">+ Add Autopilot Pool</button>
 
       <!-- ── On-Demand Node Pool ─────────────────────────────── -->
-      <h3 class="mt-20">On-Demand Pool</h3>
-      <p>Add stable capacity that is never preempted. One on-demand pool is supported per Cloudspace.</p>
-      <div v-if="config.onDemandEnabled" class="pool-card mt-10">
+      <div class="section-header mt-25">
+        <h3 class="section-title">On-Demand Pool</h3>
+        <p class="section-desc">Add non-preemptible capacity for critical stateful services. One on-demand pool is supported per Cloudspace.</p>
+      </div>
+
+      <div v-if="config.onDemandEnabled" class="pool-card mt-15">
         <div class="pool-card-header">
-          <span class="pool-label">On-Demand Pool</span>
+          <div class="pool-badge-wrapper">
+            <span class="pool-badge pool-badge--ondemand">On-Demand Pool</span>
+          </div>
           <button
             v-if="mode !== 'view'"
-            class="btn btn-sm btn-danger"
+            class="btn btn-sm btn-danger btn-remove-pool"
             type="button"
             @click="config.onDemandEnabled = false"
           >
@@ -368,7 +394,7 @@
       </div>
       <button
         v-if="!config.onDemandEnabled && mode !== 'view'"
-        class="btn btn-sm btn-primary mt-10"
+        class="btn btn-sm btn-primary btn-add-pool mt-15"
         type="button"
         @click="config.onDemandEnabled = true"
       >
@@ -644,30 +670,120 @@ export default defineComponent({
 </script>
 
 <style scoped>
+/* Section Titles & Descriptions */
+.section-header {
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+.section-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--body-text, var(--default-text, #111827));
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+.section-desc {
+  font-size: 0.85rem;
+  color: var(--body-text, var(--default-text, #4b5563));
+  opacity: 0.88;
+  margin: 6px 0 0 0;
+  line-height: 1.5;
+}
+
+/* Informational Callouts */
+.info-callout {
+  background-color: var(--box-bg, #f8fafc);
+  border: 1px solid var(--border, #e2e8f0);
+  border-left: 4px solid var(--primary, #0075a8);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: var(--body-text, var(--default-text, #1e293b));
+  line-height: 1.5;
+}
+
+/* Pool Cards */
 .pool-card {
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 12px 16px;
+  background-color: var(--card-bg, var(--box-bg, #fcfcfd));
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.pool-card:hover {
+  border-color: var(--primary, #0075a8);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 .pool-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border, #f1f5f9);
+  margin-bottom: 12px;
 }
-.pool-label {
-  font-weight: 600;
-  font-size: 0.9em;
+
+/* Badges for Pool Types */
+.pool-badge-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pool-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--default-text);
+  border-radius: 9999px;
+  line-height: 1.2;
+}
+.pool-badge--spot {
+  background-color: rgba(0, 117, 168, 0.12);
+  color: var(--primary, #0075a8);
+  border: 1px solid rgba(0, 117, 168, 0.35);
+}
+.pool-badge--autopilot {
+  background-color: rgba(124, 58, 237, 0.12);
+  color: #7c3aed;
+  border: 1px solid rgba(124, 58, 237, 0.35);
+}
+.pool-badge--ondemand {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+/* Buttons */
+.btn-add-pool {
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 6px 14px;
+}
+.btn-remove-pool {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Utilities */
+.flex-center {
+  display: flex;
+  align-items: center;
 }
 .mt-5  { margin-top: 5px; }
 .mt-10 { margin-top: 10px; }
 .mt-15 { margin-top: 15px; }
 .mt-20 { margin-top: 20px; }
+.mt-25 { margin-top: 25px; }
+.mb-10 { margin-bottom: 10px; }
 .mb-20 { margin-bottom: 20px; }
-.import-note {
-  font-size: 0.875rem;
-  color: var(--muted);
-}
 </style>

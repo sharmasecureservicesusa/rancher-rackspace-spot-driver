@@ -1,5 +1,5 @@
 kontainerDriver:
-  url: "https://github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver/releases/download/v0.0.4/rancher-rackspace-spot-driver_linux_amd64.tar.gz"
-  checksum: "9137380e321197ddb5f2a3d826edc394ad23b4cde1945ad657891260670f4a54"
+  url: "https://github.com/sharmasecureservicesusa/rancher-rackspace-spot-driver/releases/download/v0.0.5/rancher-rackspace-spot-driver_linux_amd64.tar.gz"
+  checksum: "119b87dce58ee376ed24e859b02d63d2e76dc88d06c6563c66e68dc2732c2b54"
 uiPlugin:
-  endpoint: "https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver/extensions/rackspacespot/0.0.4"
+  endpoint: "https://sharmasecureservicesusa.github.io/rancher-rackspace-spot-driver/extensions/rackspacespot/0.0.5"

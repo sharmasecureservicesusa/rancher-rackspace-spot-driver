@@ -1,21 +1,6 @@
 name: Release
 
-on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "Version to release (e.g. v1.2.3)"
-        required: true
-        type: string
-      draft:
-        description: "Publish as a draft release"
-        required: false
-        default: false
-        type: boolean
-  push:
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
-
+on: workflow_dispatch
 permissions:
   contents: write       # create GitHub releases, upload assets, push tags, commit docs
   actions: write        # trigger the Deploy Docs workflow

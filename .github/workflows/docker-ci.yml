@@ -1,13 +1,6 @@
 name: Build CI Docker Image
 
-on:
-  push:
-    branches: [main]
-    paths:
-      - Dockerfile.ci
-      - .github/workflows/docker-ci.yml
-  workflow_dispatch:
-
+on: workflow_dispatch
 permissions:
   contents: read
   packages: write
